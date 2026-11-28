@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.exe
+.env
+.vscode/
+
+# Private CampusFind runtime data
+backend/c_engine/data/*.txt
+
+backend/c_engine/campusfind
