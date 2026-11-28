@@ -2,5 +2,5 @@ services:
   - type: web
     name: campusfind
     runtime: python
-    buildCommand: "apt-get update && apt-get install -y gcc && pip install -r requirements.txt && gcc backend/c_engine/main.c -o backend/c_engine/campusfind"
-    startCommand: "gunicorn backend.app:app --bind 0.0.0.0:$PORT"
+    buildCommand: "pip install -r requirements.txt && gcc backend/c_engine/main.c -o backend/c_engine/campusfind"
+    startCommand: "gunicorn --chdir backend app:app --bind 0.0.0.0:$PORT"
