@@ -1,6 +1,7 @@
 
 from flask import Flask, jsonify, request, send_from_directory
 import subprocess
+import os
 from pathlib import Path
 
 app = Flask(__name__)
@@ -15,16 +16,34 @@ CLAIM_DATA_FILE = DATA_DIR / "claims.txt"
 CLAIM_COUNTER_FILE = DATA_DIR / "claim_counter.txt"
 HISTORY_DATA_FILE = DATA_DIR / "claim_history.txt"
 
-C_PROGRAM = "/mnt/b/CampusFind/backend/c_engine/campusfind"
+C_PROGRAM = PROJECT_DIR / "backend" / "c_engine" / "campusfind"
 
 
 # ----------------------------------
-# RUN C PROGRAM THROUGH WSL
+# RUN C PROGRAM
+# WINDOWS: THROUGH WSL
+# LINUX: DIRECTLY
 # ----------------------------------
 
 def run_c_engine(*arguments):
+    if os.name == "nt":
+        command = [
+            "wsl.exe",
+            "--exec",
+            "/mnt/b/CampusFind/backend/c_engine/campusfind",
+            *arguments
+        ]
+
+        return subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=10
+        )
+
     return subprocess.run(
-        ["wsl.exe", "--exec", C_PROGRAM, *arguments],
+        [str(C_PROGRAM), *arguments],
+        cwd=PROJECT_DIR,
         capture_output=True,
         text=True,
         timeout=10
@@ -646,12 +665,12 @@ def get_claim_history():
 
 
 # ==================================
-# START FLASK - NETWORK ACCESS
+# START FLASK
 # ==================================
 
 if __name__ == "__main__":
     app.run(
         host="0.0.0.0",
-        port=5000,
+        port=int(os.environ.get("PORT", 5000)),
         debug=False
     )
